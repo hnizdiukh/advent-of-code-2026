@@ -1,17 +1,15 @@
 class Forest {
   private readonly map: Uint8Array;
-  private squares: number;
   private readonly length: number;
 
   constructor(map: string[]) {
-    this.length = Math.sqrt(map.join('').length);
+    this.length = map.length;
     this.map = new Uint8Array(
       map
         .join('')
         .split('')
         .map(c => (c === '#' ? 1 : 0)),
     );
-    this.squares = 0;
   }
 
   private getIsTree(x: number, y: number): boolean {
@@ -22,7 +20,8 @@ class Forest {
     return this.map[x * n + y] === 1;
   }
 
-  private findTreeSquareCorners(x: number, y: number, uprightOnly = false) {
+  private countSquaresFrom(x: number, y: number, uprightOnly = false): number {
+    let count = 0;
     for (let i = x + 1; i < this.length; i++) {
       const stepX = i - x;
 
@@ -37,21 +36,17 @@ class Forest {
           continue;
         }
 
-        const isRotatedSquare = this.checkRotatedTreeBottomCorners(
-          i,
-          j,
-          stepX,
-          stepY,
-        );
-        if (!isRotatedSquare) {
+        const hasOtherCorners = this.checkOtherCorners(i, j, stepX, stepY);
+        if (!hasOtherCorners) {
           continue;
         }
-        this.squares++;
+        count++;
       }
     }
+    return count;
   }
 
-  private checkRotatedTreeBottomCorners(
+  private checkOtherCorners(
     x: number,
     y: number,
     xStep: number,
@@ -62,41 +57,28 @@ class Forest {
     return rightCorner && leftCorner;
   }
 
-  public countTreeSquares(): number {
-    this.squares = 0;
+  public countTreeSquares(uprightOnly: boolean): number {
+    let squares = 0;
     for (let x = 0; x < this.length; x++) {
       for (let y = 0; y < this.length; y++) {
         if (!this.getIsTree(x, y)) {
           continue;
         }
-        this.findTreeSquareCorners(x, y, true);
+        squares += this.countSquaresFrom(x, y, uprightOnly);
       }
     }
-    return this.squares;
-  }
-
-  public countRotatedTreeSquares(): number {
-    this.squares = 0;
-    for (let x = 0; x < this.length; x++) {
-      for (let y = 0; y < this.length; y++) {
-        if (!this.getIsTree(x, y)) {
-          continue;
-        }
-        this.findTreeSquareCorners(x, y, false);
-      }
-    }
-    return this.squares;
+    return squares;
   }
 }
 
 const countTreeSquares = (map: string[]): number => {
   const forest = new Forest(map);
-  return forest.countTreeSquares();
+  return forest.countTreeSquares(true);
 };
 
 const countRotatedTreeSquares = (map: string[]): number => {
   const forest = new Forest(map);
-  return forest.countRotatedTreeSquares();
+  return forest.countTreeSquares(false);
 };
 
 export { countTreeSquares, countRotatedTreeSquares };
