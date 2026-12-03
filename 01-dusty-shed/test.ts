@@ -18,7 +18,7 @@ for (const [list, count, most, least] of cases) {
   const m = getMostCommonMultipliedv2(list, count);
   const l = getLeastCommonMultipliedv2(list, count);
   const ok = m === most && l === least;
-  console.log(ok ? 'PASS' : 'FAIL', JSON.stringify(list), {
+  console.log(ok ? '✅ PASS' : '❌ FAIL', JSON.stringify(list), {
     m,
     most,
     l,

@@ -108,10 +108,10 @@ rearrangedTestCases.forEach(({ input, output, distance }) => {
   const gotDistance = getDistance(rearrenged);
   if (output) {
     console.log(
-      `${ok ? 'PASS' : 'FAIL'} Input: ${input}, Expected: ${output}, Actual: ${rearrenged}`,
+      `${ok ? '✅ PASS' : '❌ FAIL'} Input: ${input}, Expected: ${output}, Actual: ${rearrenged}`,
     );
   }
   console.log(
-    `${distance === gotDistance ? 'PASS' : 'FAIL'} Expected d: ${distance}, Actual: ${gotDistance}`,
+    `${distance === gotDistance ? '✅ PASS' : '❌ FAIL'} Expected d: ${distance}, Actual: ${gotDistance}`,
   );
 });
