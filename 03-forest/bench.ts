@@ -1,4 +1,4 @@
-import { countRotatedTreeSquares, countTreeSquares } from './solution.ts';
+import * as v1 from './solution.ts';
 
 const randomMap = (length: number): string[] => {
   const letters = '#.';
@@ -15,12 +15,13 @@ const randomMap = (length: number): string[] => {
 };
 
 const inputs: [string, string[]][] = [
+  ['random 50', randomMap(50)],
   ['random 100', randomMap(100)],
-  // ['random 200', randomMap(200)],
+  ['random 200', randomMap(200)],
 ];
 
 const bench = (fn: () => unknown): number => {
-  for (let i = 0; i < 20; i++) fn();
+  for (let i = 0; i < 5; i++) fn();
 
   let runs = 0;
   const start = performance.now();
@@ -41,8 +42,10 @@ const fmt = (ms: number): string =>
 
 for (const [label, input] of inputs) {
   console.log(`\n${label} (${input.length} rows)`);
-  const t = bench(() => countTreeSquares(input));
-  const t2 = bench(() => countRotatedTreeSquares(input));
-  console.log(`  countTreeSquares avg ${fmt(t).padStart(10)}`);
-  console.log(`  countRotatedTreeSquares avg ${fmt(t2).padStart(10)}`);
+
+  for (const name of ['countTreeSquares', 'countRotatedTreeSquares'] as const) {
+    const t2 = bench(() => v1[name](input));
+
+    console.log(`  ${name.padEnd(24)}   v1 ${fmt(t2).padStart(10)}`);
+  }
 }

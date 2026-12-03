@@ -1,163 +1,91 @@
-type Coordinate = string; // x:4 y:3 -> '00004,00003,'
-
 class Forest {
-  private map: string[];
-  public trees: Map<Coordinate, Tree>;
-  public squares: number;
-  public rotatedSquares: number;
+  private readonly map: Uint8Array;
+  private squares: number;
+  private readonly length: number;
 
   constructor(map: string[]) {
-    this.map = map;
-    this.trees = this.convertMapToTrees(map);
+    this.length = Math.sqrt(map.join('').length);
+    this.map = new Uint8Array(
+      map
+        .join('')
+        .split('')
+        .map(c => (c === '#' ? 1 : 0)),
+    );
     this.squares = 0;
-    this.rotatedSquares = 0;
   }
 
-  treeId(x: number, y: number): string {
-    const padLength = this.length > 10 ? 5 : 2;
-    const pad = (num: number) => num.toString().padStart(padLength, '0');
-    return '' + pad(x) + ',' + pad(y);
-  }
-
-  private convertMapToTrees(map: string[]) {
-    const mapArray = map.map(row => row.split(''));
-    const trees: typeof this.trees = new Map();
-
-    for (let x = 0; x < this.length; x++) {
-      for (let y = 0; y < this.length; y++) {
-        const isTree = mapArray[x][y] === '#';
-        const tree = new Tree(x, y, isTree);
-        trees.set(this.treeId(x, y), tree);
-      }
+  private getIsTree(x: number, y: number): boolean {
+    const n = this.length;
+    if (x < 0 || y < 0 || x >= n || y >= n) {
+      return false;
     }
-
-    return trees;
+    return this.map[x * n + y] === 1;
   }
 
-  get length(): number {
-    return this.map.length;
-  }
-
-  getTree(x: number, y: number): Tree | null {
-    return this.trees.get(this.treeId(x, y)) || null;
-  }
-
-  isTree(x: number, y: number): boolean {
-    const tree = this.getTree(x, y);
-    return tree?.isTree || false;
-  }
-
-  findTreeSquareCorners(x: number, y: number) {
-    for (let i = x + 1; i <= this.length - 1; i++) {
-      const tree = this.getTree(i, y);
-      const isTree = tree?.isTree;
-
-      if (!isTree) {
-        continue;
-      }
-
-      const step = i - x;
-      const bottomRightTree = this.isTree(x + step, y + step);
-      if (!bottomRightTree) {
-        continue;
-      }
-      const bottomLeftTree = this.isTree(x, y + step);
-      if (!bottomLeftTree) {
-        continue;
-      }
-
-      this.squares++;
-    }
-  }
-
-  findRotatedTreeSquareCorners(x: number, y: number) {
+  private findTreeSquareCorners(x: number, y: number, uprightOnly = false) {
     for (let i = x + 1; i < this.length; i++) {
-      const tree = this.getTree(i, y);
-      const isTree = tree?.isTree;
       const stepX = i - x;
 
-      for (let j = y + 1; j < this.length; j++) {
+      const jEnd = uprightOnly
+        ? y + 1
+        : Math.min(this.length, y + this.length - i);
+
+      for (let j = y; j < jEnd; j++) {
         const stepY = j - y;
-        const belowTree = this.getTree(i, j);
-        const isBelowTree = belowTree?.isTree;
+        const isBelowTree = this.getIsTree(i, j);
         if (!isBelowTree) {
           continue;
         }
 
         const isRotatedSquare = this.checkRotatedTreeBottomCorners(
-          belowTree,
+          i,
+          j,
           stepX,
           stepY,
         );
         if (!isRotatedSquare) {
           continue;
         }
-        this.rotatedSquares++;
+        this.squares++;
       }
-
-      if (!isTree) {
-        continue;
-      }
-
-      const bottomRightTree = this.isTree(x + stepX, y + stepX);
-      if (!bottomRightTree) {
-        continue;
-      }
-      const bottomLeftTree = this.isTree(x, y + stepX);
-      if (!bottomLeftTree) {
-        continue;
-      }
-      this.rotatedSquares++;
     }
   }
 
-  checkRotatedTreeBottomCorners(
-    tree: Tree,
+  private checkRotatedTreeBottomCorners(
+    x: number,
+    y: number,
     xStep: number,
     yStep: number,
   ): boolean {
-    const leftCorner = this.getTree(
-      tree.x + yStep - xStep,
-      tree.y - xStep - yStep,
-    );
-    const rightCorner = this.getTree(tree.x + yStep, tree.y - xStep);
-    return (rightCorner?.isTree && leftCorner?.isTree) ?? false;
+    const leftCorner = this.getIsTree(x + yStep - xStep, y - xStep - yStep);
+    const rightCorner = this.getIsTree(x + yStep, y - xStep);
+    return rightCorner && leftCorner;
   }
 
   public countTreeSquares(): number {
+    this.squares = 0;
     for (let x = 0; x < this.length; x++) {
       for (let y = 0; y < this.length; y++) {
-        if (!this.isTree(x, y)) {
+        if (!this.getIsTree(x, y)) {
           continue;
         }
-        this.findTreeSquareCorners(x, y);
+        this.findTreeSquareCorners(x, y, true);
       }
     }
     return this.squares;
   }
 
   public countRotatedTreeSquares(): number {
+    this.squares = 0;
     for (let x = 0; x < this.length; x++) {
       for (let y = 0; y < this.length; y++) {
-        if (!this.isTree(x, y)) {
+        if (!this.getIsTree(x, y)) {
           continue;
         }
-        this.findRotatedTreeSquareCorners(x, y);
+        this.findTreeSquareCorners(x, y, false);
       }
     }
-    return this.rotatedSquares;
-  }
-}
-
-class Tree {
-  public isTree: boolean;
-  public x: number;
-  public y: number;
-
-  constructor(x: number, y: number, isTree: boolean) {
-    this.isTree = isTree;
-    this.x = x;
-    this.y = y;
+    return this.squares;
   }
 }
 
