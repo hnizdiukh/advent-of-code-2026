@@ -22,7 +22,7 @@ class Forest {
 
   private countSquaresFrom(x: number, y: number, uprightOnly = false): number {
     let count = 0;
-    for (let i = x + 1; i < this.length; i++) {
+    for (let i = x + 1; i <= x + y; i++) {
       const stepX = i - x;
 
       const jEnd = uprightOnly
