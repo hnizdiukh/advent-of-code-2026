@@ -1,5 +1,5 @@
 import path from 'path';
-import { calculateTime } from './solution.ts';
+import { calculateTime } from './solution-v2.ts';
 
 const testCases = [
   {
