@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Workshop</title>
+    <style>
+      body {
+        margin: 0;
+      }
+
+      #buttons {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        padding: 8px 16px;
+        display: flex;
+        gap: 16px;
+      }
+
+      #reset {
+        padding: 8px 16px;
+      }
+
+      #room {
+        padding: 8px 16px;
+      }
+
+      #speed {
+        padding: 8px 16px;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div id="buttons">
+      <button id="reset">Reset</button>
+      <select id="room">
+      </select>
+      <input id="speed" type="number" value="10" min="1" title="cells per second" />
+      <label style="font-family: sans-serif; display: flex; align-items: center; gap: 8px">
+        depth
+        <input id="depth" type="range" min="0" max="2" value="0" />
+      </label>
+      <label style="font-family: sans-serif; display: flex; align-items: center; gap: 8px">
+        <input id="follow" type="checkbox" checked />
+        follow walker
+      </label>
+    </div>
+
+    <script type="module" src="/viz/main.ts"></script>
+  </body>
+</html>

@@ -19,3 +19,15 @@ testCases.forEach(({ inputPath, expected }) => {
     `${ok ? '✅ PASS' : '❌ FAIL'} Input: ${inputPath}, Expected: ${expected}, Result: ${result}`,
   );
 });
+
+import { harvestPartTwo } from './solution-part-two.ts';
+
+[
+  { inputPath: 'input1.txt', expected: 21 * 16 * 34 },
+  { inputPath: 'input.txt', expected: 805711872 },
+].forEach(({ inputPath, expected }) => {
+  const result = harvestPartTwo(path.join(import.meta.dirname, inputPath));
+  console.log(
+    `${result === expected ? '✅ PASS' : '❌ FAIL'} Part two ${inputPath}: expected ${expected}, got ${result}`,
+  );
+});
