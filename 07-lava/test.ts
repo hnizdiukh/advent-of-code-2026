@@ -27,3 +27,23 @@ testCases.forEach(({ input, expected }) => {
     `${ok ? '✅ PASS' : '❌ FAIL'} Input: ${input.slice(1, 15)}, Expected: ${expected}, Result: ${result}`,
   );
 });
+
+import fs from 'fs';
+import path from 'path';
+import { getXCoordinates } from './solution-part-two.ts';
+
+const lines = fs
+  .readFileSync(path.join(import.meta.dirname, 'input.txt'), 'utf-8')
+  .trim()
+  .split('\n');
+
+[
+  // sanity check: solving for SHOVEL this way must agree with part one
+  { target: 'SHOVEL', expected: getCoordinates(lines) },
+  { target: 'X', expected: '17387,11625' },
+].forEach(({ target, expected }) => {
+  const result = getXCoordinates(lines, target);
+  console.log(
+    `${result === expected ? '✅ PASS' : '❌ FAIL'} Part two ${target}: expected ${expected}, got ${result}`,
+  );
+});
